@@ -56,6 +56,7 @@ final class KeymapEngine {
     }
 
     private var activeKeys: [String: ActiveKey] = [:]
+    private var passThroughKeysDown: Set<String> = []
     private var physicalKeysDown: Set<String> = []
     private var lastTapReleaseTime: [String: CFAbsoluteTime] = [:]
     private var lastFlowTapKeyTime: CFAbsoluteTime = 0
@@ -180,6 +181,7 @@ final class KeymapEngine {
             }
         }
         activeKeys.removeAll()
+        passThroughKeysDown.removeAll()
 
         for (_, entry) in activeCombos {
             deactivateAction(entry.combo.action, ownerKey: "combo:\(entry.combo.id)")
@@ -228,6 +230,9 @@ final class KeymapEngine {
         }
 
         if isAutorepeat {
+            if passThroughKeysDown.contains(keyId) {
+                return false
+            }
             if pendingHold != nil || !pendingComboKeys.isEmpty {
                 return true
             }
@@ -245,6 +250,19 @@ final class KeymapEngine {
                 }
             }
             return true
+        }
+
+        // 0. Zero-latency native pass-through fast path for unremapped normal keys.
+        // Avoids swallowing + re-posting synthetic CGEvents through WindowServer on plain typing!
+        if !down, passThroughKeysDown.remove(keyId) != nil {
+            return false
+        }
+        if down && canPassThroughDirectly(keyId: keyId) {
+            if Self.flowTapKeys.contains(keyId) {
+                lastFlowTapKeyTime = CFAbsoluteTimeGetCurrent()
+            }
+            passThroughKeysDown.insert(keyId)
+            return false
         }
 
         // 1. Check if releasing a key belonging to an active combo
@@ -276,6 +294,50 @@ final class KeymapEngine {
 
         // 3. Tap-Hold / Layer stage
         processKeyEvent(keyId: keyId, down: down, timestamp: CFAbsoluteTimeGetCurrent())
+        return true
+    }
+
+    /// Returns true when a physical keyDown on the base layer can bypass synthetic CGEvent
+    /// re-posting altogether and pass straight through the kernel at zero latency.
+    private func canPassThroughDirectly(keyId: String) -> Bool {
+        guard pendingHold == nil,
+              pendingComboKeys.isEmpty,
+              activeCombos.isEmpty,
+              activeModifierCounts.isEmpty,
+              oneShotModifiers.isEmpty,
+              heldOneShotKeys.isEmpty,
+              !capsWordActive,
+              toggledLayers.isEmpty,
+              momentaryLayers.isEmpty,
+              oneShotLayerId == nil else {
+            return false
+        }
+
+        guard let spec = KeyCodes.keyIdToSpec[keyId], !spec.isModifier, !spec.shift else {
+            return false
+        }
+
+        // Must enter combo stage if this key participates in any enabled base-layer combo
+        for combo in config.combos where combo.enabled && combo.keys.count >= 2 {
+            if let scopes = combo.layerIds, !scopes.isEmpty, !scopes.contains(baseLayerId) {
+                continue
+            }
+            if combo.keys.contains(keyId) {
+                return false
+            }
+        }
+
+        guard let baseLayer = config.layers.first else { return true }
+        guard let binding = baseLayer.keys[keyId] else { return true }
+
+        if let hold = binding.hold, hold.type != .none && hold.type != .transparent {
+            return false
+        }
+        guard binding.tap.type == .key,
+              binding.tap.key == keyId,
+              (binding.tap.modifiers?.isEmpty ?? true) else {
+            return false
+        }
         return true
     }
 

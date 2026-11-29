@@ -42,7 +42,10 @@ final class NativeWindowController: NSObject, NSWindowDelegate, WKURLSchemeHandl
     }
 
     func pushTelemetry(_ event: TelemetryEvent) {
+        // Only spend CPU/WebKit IPC on live telemetry when the Keynook window is actually focused.
+        // Key events while typing in other apps skip JSON encoding & JS evaluation completely.
         guard let webView = self.webView, let win = self.window, win.isVisible else { return }
+        if event.kind == "key" && !win.isKeyWindow { return }
         guard let data = try? encoder.encode(event),
               let json = String(data: data, encoding: .utf8) else { return }
         DispatchQueue.main.async {
