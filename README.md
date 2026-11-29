@@ -36,7 +36,7 @@ Programmable mechanical keyboards give you layers, tap-hold modifiers, combos, a
 - **Menu bar companion** — Lightweight menu bar icon with live active-layer badge, Pause/Resume, Launch at Login, and instant **Panic Pause** (`L⇧ + R⇧ + Esc`).
 
 <p align="center">
-  <img src="docs/screenshots/light-mode.png" alt="Keynook Light Mode — Nav+Mouse Layer" width="100%" />
+  <img src="docs/screenshots/action-picker.png" alt="Keynook — Nav+Mouse Layer & Action Picker" width="100%" />
 </p>
 
 ---
