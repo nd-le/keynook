@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Native macOS visual keyboard remapper.</strong><br />
-  Layers, tap-hold with Flow Tap, combos, Caps Word, one-shot modifiers, macros, and 166Hz mouse keys — in a self-contained Mac app with zero open ports.
+  Layers, tap-hold with Flow Tap, combos, Caps Word, one-shot modifiers, macros, and mouse keys — in a self-contained Mac app with zero open ports.
 </p>
 
 <p align="center">
@@ -17,21 +17,22 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dark-mode.png" alt="Keynook Dark Mode — Tap-Hold Key Inspector" width="100%" />
+  <img src="docs/screenshots/dark-mode.png" alt="Keynook — Visual Keymap Editor" width="100%" />
 </p>
 
 ---
 
-## Why Keynook?
+## Overview
 
-Programmable mechanical keyboards give you layers, tap-hold modifiers, combos, and mouse keys — until you unplug and type on your MacBook's built-in keyboard. Keynook brings a QMK-style remapping engine and visual keymap editor natively to macOS:
+Keynook is a lightweight, native macOS keyboard remapper with a visual keymap editor. It runs as a standalone `.app` powered by a low-latency Swift `CGEventTap` engine and an embedded `WKWebView` configurator — no background web server, no open localhost ports, and no Electron.
 
-- **Self-contained native app** — Runs as a standalone `.app` backed by a low-latency Swift `CGEventTap` engine and an embedded `WKWebView` configurator over a custom `keynook://` URL scheme. No localhost server, no open ports, no Electron.
+### Features
+
 - **Multi-layer keymaps** — Unlimited layers with momentary (`MO`), toggle (`TG`), switch (`TO`), and one-shot (`OSL`) activation.
 - **Tap-hold with Flow Tap** — Dual-role keys (e.g. `Caps Lock` → `Esc` on tap / `Ctrl` on hold, `Space` → `Space` on tap / `Nav+Mouse` on hold) with QMK-style Flow Tap streak protection (`100 ms` default) so fast typing never misfires holds.
-- **166Hz smooth mouse keys** — Linear-accelerated pointer movement and smooth pixel scrolling from home row, using isolated `CGEventSource` state so clicks and drags never conflict with active modifiers.
+- **Mouse keys** — Linear-accelerated cursor movement, clicks, drags, and smooth pixel scrolling directly from the keyboard, using isolated `CGEventSource` state so clicks never conflict with active modifiers.
 - **Combos, Caps Word, One-Shot Mods & Macros** — Chord multiple keys together, toggle `CAPS_WORD` for `CONSTANT_CASE`, tap one-shot modifiers (`OSM`), or trigger multi-step keystroke macros.
-- **Built-in keyboard filtering** — Optionally restrict remapping strictly to the MacBook's internal keyboard so external keyboards keep their own firmware untouched.
+- **Built-in keyboard filtering** — Optionally restrict remapping strictly to the MacBook's internal keyboard so external keyboards remain untouched.
 - **One-click layout import** — Import existing **QMK / VIA / Oryx** (`.json` or `keymap.c`), **Karabiner-Elements** (`karabiner.json` or complex modification rules), or Keynook JSON layouts directly from the toolbar.
 - **Menu bar companion** — Lightweight menu bar icon with live active-layer badge, Pause/Resume, Launch at Login, and instant **Panic Pause** (`L⇧ + R⇧ + Esc`).
 
@@ -98,7 +99,7 @@ keynook/
 │       ├── NativeWindowController.swift   # NSWindow + WKWebView + keynook:// scheme handler
 │       ├── KeymapEngine.swift             # State machine: layers, tap-hold, Flow Tap, combos, OSM
 │       ├── EventTapManager.swift          # CGEventTap hook & built-in keyboard filtering
-│       ├── MouseController.swift          # 166Hz linear pointer & smooth pixel scroll timer
+│       ├── MouseController.swift          # Pointer movement, clicks, and smooth pixel scrolling
 │       ├── DeviceMonitor.swift            # IOHIDManager keyboard detection
 │       ├── LayerHUD.swift                 # Optional floating layer indicator
 │       ├── Models.swift                   # Shared Codable JSON keymap schema
