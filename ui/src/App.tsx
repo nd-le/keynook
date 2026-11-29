@@ -101,6 +101,7 @@ export default function App() {
     loadFromEngine();
 
     const interval = setInterval(async () => {
+      if (document.hidden || !document.hasFocus()) return;
       try {
         const st = await fetchStatus();
         if (!active) return;
@@ -112,9 +113,20 @@ export default function App() {
       }
     }, 3000);
 
+    const handleFocus = async () => {
+      try {
+        const st = await fetchStatus();
+        if (!active) return;
+        setStatus(st);
+        setConnected(true);
+      } catch {}
+    };
+    window.addEventListener('focus', handleFocus);
+
     return () => {
       active = false;
       clearInterval(interval);
+      window.removeEventListener('focus', handleFocus);
     };
   }, []);
 
