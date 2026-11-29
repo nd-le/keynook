@@ -1,12 +1,19 @@
 <p align="center">
-  <img src="docs/icon.png" alt="Keynook Icon" width="112" />
+  <img src="docs/icon.png" alt="Keynook" width="96" />
 </p>
 
 <h1 align="center">Keynook</h1>
 
 <p align="center">
-  <strong>A cozy, native macOS visual keyboard remapper for your MacBook.</strong><br />
-  Layers, tap-hold with Flow Tap, combos, Caps Word, one-shot modifiers, macros, and 166Hz smooth mouse keys — in a self-contained Mac app with zero open ports.
+  <strong>Native macOS visual keyboard remapper.</strong><br />
+  Layers, tap-hold with Flow Tap, combos, Caps Word, one-shot modifiers, macros, and 166Hz mouse keys — in a self-contained Mac app with zero open ports.
+</p>
+
+<p align="center">
+  <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple&logoColor=white" />
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/UI-React%20%2B%20TypeScript-3178C6?logo=typescript&logoColor=white" />
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-green" />
 </p>
 
 <p align="center">
@@ -15,15 +22,17 @@
 
 ---
 
-## Features
+## Why Keynook?
 
-- **100% Native & Self-Contained** — Runs as a standalone macOS app (`Keynook.app`) backed by a low-latency Swift `CGEventTap` engine and an embedded `WKWebView` configurator. No background web server, no open localhost ports, no Electron.
-- **Multi-Layer Keymaps** — Unlimited layers with momentary (`MO`), toggle (`TG`), switch (`TO`), and one-shot (`OSL`) activation.
-- **Tap-Hold + Flow Tap** — Dual-role keys (like `Caps Lock` → `Esc` on tap / `Ctrl` on hold, or `Space` → `Space` on tap / `Nav+Mouse` on hold) with QMK-style **Flow Tap** (`100 ms` streak protection) so fast typing never accidentally triggers holds.
-- **166Hz Smooth Mouse Keys** — Linear-accelerated pointer movement and smooth pixel scrolling right from home row, with isolated event sources so clicks and drags never conflict with held modifiers.
-- **Combos, Caps Word, One-Shot Mods & Macros** — Chord multiple keys together, toggle `CAPS_WORD` for `CONSTANT_CASE`, tap one-shot modifiers (`OSM`), or play multi-step keystroke macros.
-- **Built-in Keyboard Filtering** — Optionally restrict remapping strictly to your MacBook's built-in keyboard so external mechanical keyboards keep their own firmware layers untouched.
-- **Menu Bar Companion** — Lives quietly in your macOS menu bar with a live layer badge, Pause/Resume toggle, Launch at Login, and instant **Panic Pause** (`L⇧ + R⇧ + Esc`).
+Programmable mechanical keyboards give you layers, tap-hold modifiers, combos, and mouse keys — until you unplug and type on your MacBook's built-in keyboard. Keynook brings a QMK-style remapping engine and visual keymap editor natively to macOS:
+
+- **Self-contained native app** — Runs as a standalone `.app` backed by a low-latency Swift `CGEventTap` engine and an embedded `WKWebView` configurator over a custom `keynook://` URL scheme. No localhost server, no open ports, no Electron.
+- **Multi-layer keymaps** — Unlimited layers with momentary (`MO`), toggle (`TG`), switch (`TO`), and one-shot (`OSL`) activation.
+- **Tap-hold with Flow Tap** — Dual-role keys (e.g. `Caps Lock` → `Esc` on tap / `Ctrl` on hold, `Space` → `Space` on tap / `Nav+Mouse` on hold) with QMK-style Flow Tap streak protection (`100 ms` default) so fast typing never misfires holds.
+- **166Hz smooth mouse keys** — Linear-accelerated pointer movement and smooth pixel scrolling from home row, using isolated `CGEventSource` state so clicks and drags never conflict with active modifiers.
+- **Combos, Caps Word, One-Shot Mods & Macros** — Chord multiple keys together, toggle `CAPS_WORD` for `CONSTANT_CASE`, tap one-shot modifiers (`OSM`), or trigger multi-step keystroke macros.
+- **Built-in keyboard filtering** — Optionally restrict remapping strictly to the MacBook's internal keyboard so external keyboards keep their own firmware untouched.
+- **Menu bar companion** — Lightweight menu bar icon with live active-layer badge, Pause/Resume, Launch at Login, and instant **Panic Pause** (`L⇧ + R⇧ + Esc`).
 
 <p align="center">
   <img src="docs/screenshots/light-mode.png" alt="Keynook Light Mode — Nav+Mouse Layer" width="100%" />
@@ -31,21 +40,21 @@
 
 ---
 
-## Quick Start
+## Installation (Build from Source)
 
 ### Requirements
-- macOS 13+ (Apple Silicon or Intel)
-- Xcode Command Line Tools (`swift`)
+- macOS 13 (Ventura) or newer — Apple Silicon or Intel
+- Xcode Command Line Tools (`xcode-select --install`)
 - Node.js 18+ (or Bun)
 
-### 1. Create a Local Signing Certificate *(one-time)*
-Creating a self-signed certificate in your login Keychain ensures macOS **Accessibility** and **Input Monitoring** permissions stay granted across rebuilds:
+### 1. Create a local signing certificate *(one-time)*
+Signing with a stable local Keychain identity ensures macOS **Accessibility** and **Input Monitoring** permissions persist across rebuilds:
 
 ```bash
 ./scripts/create-cert.sh
 ```
 
-### 2. Build & Install `/Applications/Keynook.app`
+### 2. Build and install `/Applications/Keynook.app`
 
 ```bash
 cd ui && npm install && cd ..
@@ -53,27 +62,27 @@ cd ui && npm install && cd ..
 open /Applications/Keynook.app
 ```
 
-### 3. Grant macOS Permissions *(one-time)*
-When Keynook first launches, enable it in:
+### 3. Grant macOS permissions *(one-time)*
+Enable **Keynook** in both:
 - **System Settings → Privacy & Security → Accessibility**
 - **System Settings → Privacy & Security → Input Monitoring**
 
-Then toggle Keynook on or restart it once. Your saved layout is stored locally at:
+Keymaps are saved locally to:
 ```
 ~/Library/Application Support/Keynook/keymap.json
 ```
 
 ---
 
-## Safety: Panic Pause
+## Safety
 
-If you ever misconfigure a key or get stuck on a layer, press:
+If a layout change ever leaves you stuck on a layer or modifier, press:
 
 ```
 Left Shift + Right Shift + Esc
 ```
 
-Keynook immediately pauses remapping and releases all virtual modifiers and layers.
+Keynook immediately pauses remapping and releases all active layers and virtual modifiers.
 
 ---
 
@@ -81,22 +90,24 @@ Keynook immediately pauses remapping and releases all virtual modifiers and laye
 
 ```
 keynook/
-├── Package.swift                 # Swift Package Manager manifest (macOS 13+)
-├── Sources/KeynookEngine/        # Native Swift engine + macOS app shell
-│   ├── main.swift                # Menu bar app, lifecycle & Launch at Login
-│   ├── NativeWindowController.swift # NSWindow + WKWebView + keynook:// scheme handler
-│   ├── KeyEngine.swift           # Core state machine: layers, tap-hold, Flow Tap, combos, OSM
-│   ├── EventTapManager.swift     # CGEventTap hook + built-in MacBook keyboard filtering
-│   ├── MouseController.swift     # 166Hz linear mouse & smooth pixel scroll timer
-│   ├── ConfigModels.swift        # Codable keymap schema
-│   ├── DefaultConfig.swift       # Cozy Starter default layout
-│   └── ...
-├── ui/                           # React + TypeScript + Tailwind visual configurator
+├── engine/
+│   ├── Package.swift                      # Swift Package Manager manifest (macOS 13+)
+│   └── Sources/KeynookEngine/
+│       ├── main.swift                     # Menu bar app, lifecycle & Launch at Login
+│       ├── NativeWindowController.swift   # NSWindow + WKWebView + keynook:// scheme handler
+│       ├── KeymapEngine.swift             # State machine: layers, tap-hold, Flow Tap, combos, OSM
+│       ├── EventTapManager.swift          # CGEventTap hook & built-in keyboard filtering
+│       ├── MouseController.swift          # 166Hz linear pointer & smooth pixel scroll timer
+│       ├── DeviceMonitor.swift            # IOHIDManager keyboard detection
+│       ├── LayerHUD.swift                 # Optional floating layer indicator
+│       ├── Models.swift                   # Shared Codable JSON keymap schema
+│       └── DefaultConfig.swift            # Default starter keymap
+├── ui/                                    # React + TypeScript + Tailwind visual editor
 └── scripts/
-    ├── create-cert.sh            # Creates trusted local codesigning identity
-    ├── generate-icon.swift       # Generates macOS .icns app icon
-    ├── build.sh                  # Compiles UI + Swift, bundles & signs Keynook.app
-    └── start.sh                  # Launches Keynook.app
+    ├── create-cert.sh                     # Creates local codesigning identity
+    ├── generate-icon.swift                # Generates macOS .icns app icon
+    ├── build.sh                           # Compiles UI + Swift, bundles & signs Keynook.app
+    └── start.sh                           # Launches Keynook.app
 ```
 
 ---
