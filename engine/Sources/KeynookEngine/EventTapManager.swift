@@ -13,6 +13,7 @@ final class EventTapManager: OutputEmitter {
     private let eventSource = CGEventSource(stateID: .privateState)
     private let engine: KeymapEngine
     private let deviceMonitor: DeviceMonitor
+    private let trackpadMonitor: TrackpadMonitor
 
     /// Tracks previous physical modifier state for .flagsChanged edge detection
     private var prevDeviceFlags: UInt64 = 0
@@ -21,9 +22,10 @@ final class EventTapManager: OutputEmitter {
 
     private(set) var isTapActive: Bool = false
 
-    init(engine: KeymapEngine, deviceMonitor: DeviceMonitor) {
+    init(engine: KeymapEngine, deviceMonitor: DeviceMonitor, trackpadMonitor: TrackpadMonitor) {
         self.engine = engine
         self.deviceMonitor = deviceMonitor
+        self.trackpadMonitor = trackpadMonitor
         self.engine.emitter = self
     }
 
@@ -47,7 +49,8 @@ final class EventTapManager: OutputEmitter {
         let mask: CGEventMask =
             (1 << CGEventType.keyDown.rawValue) |
             (1 << CGEventType.keyUp.rawValue) |
-            (1 << CGEventType.flagsChanged.rawValue)
+            (1 << CGEventType.flagsChanged.rawValue) |
+            (1 << CGEventType.mouseMoved.rawValue)
 
         let selfPtr = Unmanaged.passUnretained(self).toOpaque()
 
@@ -139,6 +142,12 @@ final class EventTapManager: OutputEmitter {
             return Unmanaged.passUnretained(event)
         }
 
+        // 2.5 Suppress hardware trackpad cursor micro-jitter while a thumb zone holds a layer.
+        // Keynook's own mouse keys (ESDF) already passed step 1 via selfEventTag.
+        if type == .mouseMoved {
+            return trackpadMonitor.isThumbZoneActive ? nil : Unmanaged.passUnretained(event)
+        }
+
         var keyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
 
         // 3. Built-in MacBook keyboard filter (auto-bypass external keyboards)
@@ -168,6 +177,9 @@ final class EventTapManager: OutputEmitter {
         switch type {
         case .keyDown:
             let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+            if !isRepeat {
+                trackpadMonitor.notifyKeyPressed()
+            }
             let swallowed = engine.handlePhysicalKey(keyId: keyId, down: true, isAutorepeat: isRepeat)
             return swallowed ? nil : Unmanaged.passUnretained(event)
 

@@ -48,6 +48,13 @@ interface RightDrawerProps {
   // Settings props
   settings: EngineSettings;
   keyboards: ConnectedKeyboard[];
+  liveTrackpadTouch?: {
+    x: number;
+    y: number;
+    size: number;
+    zone?: string;
+    touching: boolean;
+  } | null;
   onChangeSettings: (settings: EngineSettings) => void;
   onClose: () => void;
 }
@@ -88,6 +95,7 @@ export const RightDrawer: React.FC<RightDrawerProps> = ({
   onDeleteCombo,
   settings,
   keyboards,
+  liveTrackpadTouch,
   onChangeSettings,
   onClose,
 }) => {
@@ -923,6 +931,187 @@ export const RightDrawer: React.FC<RightDrawerProps> = ({
               />
             </div>
           </div>
+
+          {/* Trackpad Thumb Zones (Experimental) */}
+          {(() => {
+            const tp = settings.trackpad ?? {
+              enabled: false,
+              leftZoneLayerId: null,
+              rightZoneLayerId: null,
+              zoneTopPercent: 28,
+              moveCancelThreshold: 0.065,
+              palmSizeThreshold: 5.0,
+            };
+            const updateTp = (patch: Partial<typeof tp>) =>
+              update({ trackpad: { ...tp, ...patch } });
+            const leftLayer = layers.find((l) => l.id === tp.leftZoneLayerId);
+            const rightLayer = layers.find((l) => l.id === tp.rightZoneLayerId);
+
+            return (
+              <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)]">
+                <div className="flex items-center justify-between">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    Trackpad Thumb Zones
+                  </div>
+                  <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold">
+                    BETA
+                  </span>
+                </div>
+
+                <label className="flex items-start justify-between gap-2 cursor-pointer">
+                  <div>
+                    <div className="font-medium text-[var(--text-primary)]">Enable Thumb Layer Zones</div>
+                    <div className="text-[10.5px] text-[var(--text-muted)]">
+                      Rest a thumb on top-left/right of trackpad to hold a layer; slide to use mouse normally
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={tp.enabled}
+                    onChange={(e) => updateTp({ enabled: e.target.checked })}
+                    className="mt-0.5 accent-[#38a8f5]"
+                  />
+                </label>
+
+                {tp.enabled && (
+                  <div className="space-y-3 pt-1">
+                    {/* Live Mini-Trackpad Visualizer */}
+                    <div className="relative w-full h-24 rounded-md bg-[var(--bg-input)] border border-[var(--border-strong)] overflow-hidden select-none">
+                      {/* Left Thumb Zone */}
+                      <div
+                        className="absolute top-0 left-0 border-r border-b border-dashed transition-colors flex items-center justify-center text-[10px] font-medium px-1 truncate"
+                        style={{
+                          width: '46%',
+                          height: `${tp.zoneTopPercent}%`,
+                          borderColor: leftLayer ? leftLayer.color : 'var(--border-strong)',
+                          backgroundColor:
+                            liveTrackpadTouch?.zone === 'left'
+                              ? `${leftLayer?.color ?? '#38a8f5'}55`
+                              : leftLayer
+                              ? `${leftLayer.color}22`
+                              : 'transparent',
+                          color: leftLayer ? 'var(--text-primary)' : 'var(--text-muted)',
+                        }}
+                      >
+                        {leftLayer ? leftLayer.name : 'L-Thumb (off)'}
+                      </div>
+
+                      {/* Right Thumb Zone */}
+                      <div
+                        className="absolute top-0 right-0 border-l border-b border-dashed transition-colors flex items-center justify-center text-[10px] font-medium px-1 truncate"
+                        style={{
+                          width: '46%',
+                          height: `${tp.zoneTopPercent}%`,
+                          borderColor: rightLayer ? rightLayer.color : 'var(--border-strong)',
+                          backgroundColor:
+                            liveTrackpadTouch?.zone === 'right'
+                              ? `${rightLayer?.color ?? '#38a8f5'}55`
+                              : rightLayer
+                              ? `${rightLayer.color}22`
+                              : 'transparent',
+                          color: rightLayer ? 'var(--text-primary)' : 'var(--text-muted)',
+                        }}
+                      >
+                        {rightLayer ? rightLayer.name : 'R-Thumb (off)'}
+                      </div>
+
+                      <div className="absolute bottom-1.5 inset-x-0 text-center text-[9.5px] text-[var(--text-muted)] pointer-events-none">
+                        Normal trackpad area
+                      </div>
+
+                      {/* Live Finger Dot */}
+                      {liveTrackpadTouch?.touching && (
+                        <div
+                          className="absolute w-3.5 h-3.5 -ml-[7px] -mt-[7px] rounded-full border-2 border-white shadow transition-transform duration-75 pointer-events-none"
+                          style={{
+                            left: `${Math.max(0, Math.min(100, liveTrackpadTouch.x * 100))}%`,
+                            top: `${Math.max(0, Math.min(100, (1 - liveTrackpadTouch.y) * 100))}%`,
+                            backgroundColor: liveTrackpadTouch.zone ? '#10b981' : '#38a8f5',
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Zone Layer Pickers */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <div className="text-[10.5px] text-[var(--text-muted)] mb-1">Top-Left Thumb</div>
+                        <select
+                          value={tp.leftZoneLayerId ?? ''}
+                          onChange={(e) =>
+                            updateTp({ leftZoneLayerId: e.target.value || null })
+                          }
+                          className="w-full px-2 py-1.5 rounded bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] outline-none"
+                        >
+                          <option value="">Off</option>
+                          {layers.slice(1).map((l, idx) => (
+                            <option key={l.id} value={l.id}>
+                              {l.name} ({idx + 1})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <div className="text-[10.5px] text-[var(--text-muted)] mb-1">Top-Right Thumb</div>
+                        <select
+                          value={tp.rightZoneLayerId ?? ''}
+                          onChange={(e) =>
+                            updateTp({ rightZoneLayerId: e.target.value || null })
+                          }
+                          className="w-full px-2 py-1.5 rounded bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] outline-none"
+                        >
+                          <option value="">Off</option>
+                          {layers.slice(1).map((l, idx) => (
+                            <option key={l.id} value={l.id}>
+                              {l.name} ({idx + 1})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Zone Height & Slide Cancel Sliders */}
+                    <div>
+                      <div className="flex justify-between mb-1">
+                        <span className="text-[var(--text-secondary)]">Top Zone Height</span>
+                        <span className="font-mono text-[var(--kn-link)]">{Math.round(tp.zoneTopPercent)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={15}
+                        max={45}
+                        step={1}
+                        value={tp.zoneTopPercent}
+                        onChange={(e) => updateTp({ zoneTopPercent: Number(e.target.value) })}
+                        className="w-full accent-[#38a8f5]"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-1">
+                        <span className="text-[var(--text-secondary)]">Slide-to-Mouse Cancel</span>
+                        <span className="font-mono text-[var(--kn-link)]">
+                          {Math.round(tp.moveCancelThreshold * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.02}
+                        max={0.10}
+                        step={0.005}
+                        value={tp.moveCancelThreshold}
+                        onChange={(e) => updateTp({ moveCancelThreshold: Number(e.target.value) })}
+                        className="w-full accent-[#38a8f5]"
+                      />
+                      <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
+                        Slide farther than this to cancel the layer and steer the cursor. Hit Flash (⌘S) to activate.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Built-in & External Keyboard Coexistence */}
           <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)]">

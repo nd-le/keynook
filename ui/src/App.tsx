@@ -73,6 +73,13 @@ export default function App() {
   const [liveLayerStack, setLiveLayerStack] = useState<string[]>(['main']);
   const [followLiveLayer, setFollowLiveLayer] = useState(false);
   const [recentEvents, setRecentEvents] = useState<{ id: number; text: string; kind: string }[]>([]);
+  const [liveTrackpadTouch, setLiveTrackpadTouch] = useState<{
+    x: number;
+    y: number;
+    size: number;
+    zone?: string;
+    touching: boolean;
+  } | null>(null);
 
   const [flashing, setFlashing] = useState(false);
   const [flashSuccess, setFlashSuccess] = useState(false);
@@ -134,6 +141,20 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = subscribeTelemetry(
       (ev: TelemetryEvent) => {
+        if (ev.kind === 'trackpad') {
+          setLiveTrackpadTouch(
+            ev.trackpadTouching
+              ? {
+                  x: ev.trackpadX ?? 0,
+                  y: ev.trackpadY ?? 0,
+                  size: ev.trackpadSize ?? 0,
+                  zone: ev.trackpadZone,
+                  touching: true,
+                }
+              : null
+          );
+          return;
+        }
         if (ev.kind === 'key' && ev.keyId) {
           const kid = ev.keyId;
           setPressedKeys((prev) => {
@@ -701,6 +722,7 @@ export default function App() {
             onDeleteCombo={handleDeleteCombo}
             settings={config.settings}
             keyboards={status?.keyboards ?? []}
+            liveTrackpadTouch={liveTrackpadTouch}
             onChangeSettings={(settings) =>
               setConfig((prev) => ({ ...prev, settings }))
             }

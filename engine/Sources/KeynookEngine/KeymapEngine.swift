@@ -164,6 +164,17 @@ final class KeymapEngine {
         return stack
     }
 
+    func setExternalMomentaryLayer(ownerKey: String, layerId: String?) {
+        let had = momentaryLayers.contains { $0.ownerKey == ownerKey }
+        momentaryLayers.removeAll { $0.ownerKey == ownerKey }
+        if let lid = layerId, config.layers.contains(where: { $0.id == lid }) {
+            momentaryLayers.append((ownerKey: ownerKey, layerId: lid))
+            notifyLayerChanged()
+        } else if had {
+            notifyLayerChanged()
+        }
+    }
+
     func releaseAllActiveState() {
         comboTimer?.cancel()
         comboTimer = nil

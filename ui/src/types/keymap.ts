@@ -101,6 +101,15 @@ export interface MouseSettings {
   fastMultiplier: number;
 }
 
+export interface TrackpadSettings {
+  enabled: boolean;
+  leftZoneLayerId?: string | null;
+  rightZoneLayerId?: string | null;
+  zoneTopPercent: number;
+  moveCancelThreshold: number;
+  palmSizeThreshold: number;
+}
+
 export interface EngineSettings {
   tappingTermMs: number;
   quickTapTermMs: number;
@@ -111,6 +120,7 @@ export interface EngineSettings {
   showLayerHud: boolean;
   remapCapsLockHid: boolean;
   mouse: MouseSettings;
+  trackpad?: TrackpadSettings;
 }
 
 export interface KeymapConfig {
@@ -145,7 +155,7 @@ export interface EngineStatus {
 }
 
 export interface TelemetryEvent {
-  kind: 'key' | 'layer' | 'combo' | 'status';
+  kind: 'key' | 'layer' | 'combo' | 'status' | 'trackpad';
   keyId?: string;
   pressed?: boolean;
   actionLabel?: string;
@@ -155,5 +165,10 @@ export interface TelemetryEvent {
   layerStack?: string[];
   comboName?: string;
   enabled?: boolean;
+  trackpadX?: number;
+  trackpadY?: number;
+  trackpadSize?: number;
+  trackpadZone?: string;
+  trackpadTouching?: boolean;
   timestamp: number;
 }

@@ -11,6 +11,7 @@ final class KeynookAppDelegate: NSObject, NSApplicationDelegate {
     private var launchAtLoginItem: NSMenuItem?
 
     private var deviceMonitor: DeviceMonitor!
+    private var trackpadMonitor: TrackpadMonitor!
     private var mouseController: MouseController!
     private var layerHud: LayerHUD!
     private var engine: KeymapEngine!
@@ -21,10 +22,11 @@ final class KeynookAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let config = ConfigStore.load()
         deviceMonitor = DeviceMonitor()
+        trackpadMonitor = TrackpadMonitor()
         mouseController = MouseController()
         layerHud = LayerHUD()
         engine = KeymapEngine(config: config, mouseController: mouseController, layerHud: layerHud)
-        tapManager = EventTapManager(engine: engine, deviceMonitor: deviceMonitor)
+        tapManager = EventTapManager(engine: engine, deviceMonitor: deviceMonitor, trackpadMonitor: trackpadMonitor)
 
         // Resolve bundled UI assets inside Keynook.app/Contents/Resources/ui
         let staticRoot = resolveStaticRoot()
@@ -36,6 +38,7 @@ final class KeynookAppDelegate: NSObject, NSApplicationDelegate {
 
         deviceMonitor.start()
         _ = tapManager.start()
+        trackpadMonitor.update(settings: config.settings.trackpad, engineEnabled: engine.enabled)
 
         // Poll every 1.5s if Accessibility permission isn't granted yet so it auto-activates the moment user flips the switch!
         permissionPollTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
@@ -71,6 +74,7 @@ final class KeynookAppDelegate: NSObject, NSApplicationDelegate {
 
     func cleanup() {
         permissionPollTimer?.invalidate()
+        trackpadMonitor?.stop()
         engine?.releaseAllActiveState()
         tapManager?.stop()
         deviceMonitor?.stop()
@@ -144,10 +148,23 @@ final class KeynookAppDelegate: NSObject, NSApplicationDelegate {
             self?.windowController.pushTelemetry(ev)
         }
 
-        engine.onEnabledChanged = { [weak self] _ in
+        engine.onEnabledChanged = { [weak self] isEnabled in
             guard let self else { return }
             self.tapManager.applyCapsLockHidMappingIfNeeded()
+            self.trackpadMonitor.update(settings: self.engine.config.settings.trackpad, engineEnabled: isEnabled)
             self.updateMenuBarUI()
+        }
+
+        trackpadMonitor.shouldEmitTelemetry = { [weak self] in
+            self?.windowController.isWindowFocused ?? false
+        }
+
+        trackpadMonitor.onZoneLayerChanged = { [weak self] _, layerId in
+            self?.engine.setExternalMomentaryLayer(ownerKey: "trackpad:thumb", layerId: layerId)
+        }
+
+        trackpadMonitor.onTouchTelemetry = { [weak self] ev in
+            self?.windowController.pushTelemetry(ev)
         }
 
         engine.onActiveLayerChanged = { [weak self] _, _ in
@@ -183,6 +200,7 @@ final class KeynookAppDelegate: NSObject, NSApplicationDelegate {
                 ConfigStore.save(newConfig)
                 self.engine.updateConfig(newConfig)
                 self.tapManager.applyCapsLockHidMappingIfNeeded()
+                self.trackpadMonitor.update(settings: newConfig.settings.trackpad, engineEnabled: self.engine.enabled)
                 self.updateMenuBarUI()
                 return .success(self.buildStatus())
             } catch {

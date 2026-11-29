@@ -180,6 +180,27 @@ struct MouseSettings: Codable, Equatable {
     var fastMultiplier: Double
 }
 
+struct TrackpadSettings: Codable, Equatable {
+    var enabled: Bool
+    var leftZoneLayerId: String?
+    var rightZoneLayerId: String?
+    /// Top percentage of trackpad height that acts as thumb zones (e.g. 28 = top 28%)
+    var zoneTopPercent: Double
+    /// Normalized finger slide distance (0.0–1.0) before cancelling thumb zone & resuming mouse
+    var moveCancelThreshold: Double
+    /// Contact size threshold above which a touch is rejected as a palm brush
+    var palmSizeThreshold: Double
+
+    static let `default` = TrackpadSettings(
+        enabled: false,
+        leftZoneLayerId: nil,
+        rightZoneLayerId: nil,
+        zoneTopPercent: 28,
+        moveCancelThreshold: 0.065,
+        palmSizeThreshold: 5.0
+    )
+}
+
 struct EngineSettings: Codable, Equatable {
     var tappingTermMs: Int
     var quickTapTermMs: Int
@@ -190,6 +211,7 @@ struct EngineSettings: Codable, Equatable {
     var showLayerHud: Bool
     var remapCapsLockHid: Bool
     var mouse: MouseSettings
+    var trackpad: TrackpadSettings?
 }
 
 // MARK: - Live Telemetry & Status Models
@@ -218,7 +240,7 @@ struct EngineStatus: Codable {
 }
 
 struct TelemetryEvent: Codable {
-    var kind: String // "key", "layer", "combo", "status"
+    var kind: String // "key", "layer", "combo", "status", "trackpad"
     var keyId: String?
     var pressed: Bool?
     var actionLabel: String?
@@ -228,5 +250,10 @@ struct TelemetryEvent: Codable {
     var layerStack: [String]?
     var comboName: String?
     var enabled: Bool?
+    var trackpadX: Double?
+    var trackpadY: Double?
+    var trackpadSize: Double?
+    var trackpadZone: String?
+    var trackpadTouching: Bool?
     var timestamp: Double
 }

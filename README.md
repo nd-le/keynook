@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Native macOS visual keyboard remapper.</strong><br />
-  Layers, tap-hold with Flow Tap, combos, Caps Word, one-shot modifiers, macros, and mouse keys — in a self-contained Mac app with zero open ports.
+  Layers, tap-hold with Flow Tap, combos, Caps Word, one-shot modifiers, macros, mouse keys, and trackpad thumb zones — in a self-contained Mac app with zero open ports.
 </p>
 
 <p align="center">
@@ -31,6 +31,7 @@ Keynook is a lightweight, native macOS keyboard remapper with a visual keymap ed
 - **Multi-layer keymaps** — Unlimited layers with momentary (`MO`), toggle (`TG`), switch (`TO`), and one-shot (`OSL`) activation.
 - **Tap-hold with Flow Tap** — Dual-role keys (e.g. `Caps Lock` → `Esc` on tap / `Ctrl` on hold, `Space` → `Space` on tap / `Nav+Mouse` on hold) with QMK-style Flow Tap streak protection (`100 ms` default) so fast typing never misfires holds.
 - **Mouse keys** — Linear-accelerated cursor movement, clicks, drags, and smooth pixel scrolling directly from the keyboard, using isolated `CGEventSource` state so clicks never conflict with active modifiers.
+- **Trackpad Thumb Zones** — Rest a thumb on the top-left or top-right edge of the MacBook trackpad to momentarily hold a layer (e.g. `Nav+Mouse`), while sliding cancels into normal cursor movement. Includes micro-jitter suppression, typing lock, and palm rejection so `ESDF` mouse keys stay locked while your thumb rests.
 - **Combos, Caps Word, One-Shot Mods & Macros** — Chord multiple keys together, toggle `CAPS_WORD` for `CONSTANT_CASE`, tap one-shot modifiers (`OSM`), or trigger multi-step keystroke macros.
 - **Built-in keyboard filtering** — Optionally restrict remapping strictly to the MacBook's internal keyboard so external keyboards remain untouched.
 - **One-click layout import** — Import existing **QMK / VIA / Oryx** (`.json` or `keymap.c`), **Karabiner-Elements** (`karabiner.json` or complex modification rules), or Keynook JSON layouts directly from the toolbar.
@@ -100,6 +101,7 @@ keynook/
 │       ├── KeymapEngine.swift             # State machine: layers, tap-hold, Flow Tap, combos, OSM
 │       ├── EventTapManager.swift          # CGEventTap hook & built-in keyboard filtering
 │       ├── MouseController.swift          # Pointer movement, clicks, and smooth pixel scrolling
+│       ├── TrackpadMonitor.swift          # Multitouch thumb zones + micro-jitter suppression
 │       ├── DeviceMonitor.swift            # IOHIDManager keyboard detection
 │       ├── LayerHUD.swift                 # Optional floating layer indicator
 │       ├── Models.swift                   # Shared Codable JSON keymap schema

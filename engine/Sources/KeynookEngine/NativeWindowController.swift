@@ -10,6 +10,20 @@ final class NativeWindowController: NSObject, NSWindowDelegate, WKURLSchemeHandl
     private let staticRoot: URL?
     private let encoder = JSONEncoder()
     private var isLoaded = false
+    private let focusLock = NSLock()
+    private var _isFocused = false
+
+    var isWindowFocused: Bool {
+        focusLock.lock()
+        defer { focusLock.unlock() }
+        return _isFocused
+    }
+
+    private func setFocused(_ value: Bool) {
+        focusLock.lock()
+        _isFocused = value
+        focusLock.unlock()
+    }
 
     // Direct in-process API handlers (replaces HTTPServer)
     var onGetStatus: (() -> EngineStatus)?
@@ -91,7 +105,20 @@ final class NativeWindowController: NSObject, NSWindowDelegate, WKURLSchemeHandl
 
     // Closing the window hides the UI & returns to menu-bar-only mode while keeping the remapper live!
     func windowWillClose(_ notification: Notification) {
+        setFocused(false)
         NSApp.setActivationPolicy(.accessory)
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        setFocused(true)
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        setFocused(false)
+    }
+
+    func windowDidMiniaturize(_ notification: Notification) {
+        setFocused(false)
     }
 
     // MARK: - WKScriptMessageHandler (Native File Export & Theme Sync)
