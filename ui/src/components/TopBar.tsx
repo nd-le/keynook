@@ -9,6 +9,7 @@ import {
   FileCode2,
 } from 'lucide-react';
 import { EngineStatus, KeymapConfig } from '../types/keymap';
+import { parseImportedLayout } from '../utils/importers';
 
 interface TopBarProps {
   config: KeymapConfig;
@@ -20,7 +21,7 @@ interface TopBarProps {
   onToggleEngine: () => void;
   onRequestPermission: () => void;
   onLoadPreset: (preset: 'starter' | 'hrm' | 'clean') => void;
-  onImportJson: (cfg: KeymapConfig) => void;
+  onImportJson: (cfg: KeymapConfig, summary?: string) => void;
   onExportJson: () => void;
   onExportKanata: () => void;
 }
@@ -40,6 +41,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onExportKanata,
 }) => {
   const [presetOpen, setPresetOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,14 +51,10 @@ export const TopBar: React.FC<TopBarProps> = ({
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as KeymapConfig;
-        if (parsed && Array.isArray(parsed.layers) && parsed.layers.length > 0) {
-          onImportJson(parsed);
-        } else {
-          alert('Invalid Keynook JSON file.');
-        }
-      } catch {
-        alert('Could not parse JSON file.');
+        const result = parseImportedLayout(String(reader.result), file.name);
+        onImportJson(result.config, result.summary);
+      } catch (err) {
+        alert(err instanceof Error ? err.message : 'Could not import layout file.');
       }
     };
     reader.readAsText(file);
@@ -136,6 +134,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             type="button"
             onClick={() => {
               setPresetOpen((v) => !v);
+              setImportOpen(false);
               setExportOpen(false);
             }}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[var(--bg-bar)] hover:bg-[var(--bg-key-hover)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
@@ -201,15 +200,100 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        {/* Share / Import / Export */}
+        {/* Import (Keynook, QMK / VIA / Oryx, Karabiner-Elements) */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setImportOpen((v) => !v);
+              setExportOpen(false);
+              setPresetOpen(false);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[var(--bg-bar)] hover:bg-[var(--bg-key-hover)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5 opacity-80" />
+            Import
+            <ChevronDown className="w-3 h-3 opacity-70" />
+          </button>
+
+          {importOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setImportOpen(false)} />
+              <div
+                className="absolute right-0 mt-1.5 w-64 rounded bg-[var(--bg-panel)] border border-[var(--border-strong)] p-1 z-50"
+                style={{ boxShadow: 'var(--popover-shadow)' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    fileInputRef.current?.click();
+                    setImportOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded hover:bg-[var(--bg-input)] transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                    <Upload className="w-3.5 h-3.5 text-[var(--kn-link)]" />
+                    QMK / VIA / Oryx
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)] pl-5">
+                    Import QMK .json or keymap.c
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    fileInputRef.current?.click();
+                    setImportOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded hover:bg-[var(--bg-input)] transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                    <Upload className="w-3.5 h-3.5 text-amber-500" />
+                    Karabiner-Elements
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)] pl-5">
+                    Import karabiner.json or rule JSON
+                  </div>
+                </button>
+                <div className="my-1 border-t border-[var(--border-subtle)]" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    fileInputRef.current?.click();
+                    setImportOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded hover:bg-[var(--bg-input)] transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                    <Upload className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                    Keynook JSON
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)] pl-5">
+                    Restore a saved .keynook.json
+                  </div>
+                </button>
+              </div>
+            </>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,.c,application/json,text/plain"
+            onChange={handleFileImport}
+            className="hidden"
+          />
+        </div>
+
+        {/* Export */}
         <div className="relative">
           <button
             type="button"
             onClick={() => {
               setExportOpen((v) => !v);
+              setImportOpen(false);
               setPresetOpen(false);
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[var(--bg-bar)] hover:bg-[var(--bg-key-hover)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] transition cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[var(--bg-bar)] hover:bg-[var(--bg-key-hover)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 opacity-80" />
             Export
@@ -234,17 +318,6 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <Download className="w-3.5 h-3.5 text-[var(--kn-link)]" />
                   Export JSON
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    fileInputRef.current?.click();
-                    setExportOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded hover:bg-[var(--bg-input)] text-xs text-[var(--text-primary)] transition cursor-pointer"
-                >
-                  <Upload className="w-3.5 h-3.5 text-[var(--kn-link)]" />
-                  Import JSON
-                </button>
                 <div className="my-1 border-t border-[var(--border-subtle)]" />
                 <button
                   type="button"
@@ -260,13 +333,6 @@ export const TopBar: React.FC<TopBarProps> = ({
               </div>
             </>
           )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleFileImport}
-            className="hidden"
-          />
         </div>
 
         {/* Dark / Light Theme Toggle */}

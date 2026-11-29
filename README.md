@@ -32,6 +32,7 @@ Programmable mechanical keyboards give you layers, tap-hold modifiers, combos, a
 - **166Hz smooth mouse keys** — Linear-accelerated pointer movement and smooth pixel scrolling from home row, using isolated `CGEventSource` state so clicks and drags never conflict with active modifiers.
 - **Combos, Caps Word, One-Shot Mods & Macros** — Chord multiple keys together, toggle `CAPS_WORD` for `CONSTANT_CASE`, tap one-shot modifiers (`OSM`), or trigger multi-step keystroke macros.
 - **Built-in keyboard filtering** — Optionally restrict remapping strictly to the MacBook's internal keyboard so external keyboards keep their own firmware untouched.
+- **One-click layout import** — Import existing **QMK / VIA / Oryx** (`.json` or `keymap.c`), **Karabiner-Elements** (`karabiner.json` or complex modification rules), or Keynook JSON layouts directly from the toolbar.
 - **Menu bar companion** — Lightweight menu bar icon with live active-layer badge, Pause/Resume, Launch at Login, and instant **Panic Pause** (`L⇧ + R⇧ + Esc`).
 
 <p align="center">

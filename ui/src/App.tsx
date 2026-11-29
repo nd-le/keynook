@@ -60,6 +60,7 @@ export default function App() {
   const [swapMode, setSwapMode] = useState(false);
   const [swapSourceKeyId, setSwapSourceKeyId] = useState<string | null>(null);
   const [paintColor, setPaintColor] = useState<string | null>(null);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
 
   // Combos state
   const [editingComboId, setEditingComboId] = useState<string | null>(null);
@@ -477,9 +478,16 @@ export default function App() {
           } catch {}
         }}
         onLoadPreset={handleLoadPreset}
-        onImportJson={(imported) => {
+        onImportJson={(imported, summary) => {
           setConfig(imported);
           setSelectedLayerId(imported.layers[0]?.id ?? 'main');
+          setSelectedKeyId(null);
+          setSelectedKeyRect(null);
+          setDrawerMode('closed');
+          if (summary) {
+            setImportNotice(summary);
+            window.setTimeout(() => setImportNotice(null), 5000);
+          }
         }}
         onExportJson={() =>
           downloadFile(
@@ -701,6 +709,24 @@ export default function App() {
           onToggleFollowLiveLayer={() => setFollowLiveLayer((v) => !v)}
         />
       </main>
+
+      {importNotice && (
+        <div
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[var(--bg-panel)] border border-[var(--border-strong)] text-xs text-[var(--text-primary)] flex items-center gap-2.5"
+          style={{ boxShadow: 'var(--popover-shadow)' }}
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span>{importNotice}</span>
+          <button
+            type="button"
+            onClick={() => setImportNotice(null)}
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] ml-1 cursor-pointer"
+            aria-label="Dismiss import notice"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 }
