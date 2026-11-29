@@ -6,6 +6,7 @@ node_modules/
 ui/dist/
 engine/.build/
 *.app/
+*.tsbuildinfo
 
 # macOS & Editor
 .DS_Store
