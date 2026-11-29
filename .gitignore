@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+ui/dist/
+engine/.build/
+*.app/
+
+# macOS & Editor
+.DS_Store
+*.log
+.vscode/
+.idea/
